@@ -1,0 +1,793 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: transparent; }
+
+  .gym-app {
+    background: #0a0a0a;
+    color: #fff;
+    font-family: 'Arial Black', Arial, sans-serif;
+    min-height: 100vh;
+    padding: 0 0 2rem;
+  }
+
+  .gym-header {
+    background: linear-gradient(180deg, #1a0000 0%, #0a0a0a 100%);
+    border-bottom: 3px solid #cc0000;
+    padding: 1.2rem 1.5rem 1rem;
+    text-align: center;
+    position: relative;
+  }
+  .gym-header::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0; right: 0;
+    height: 3px;
+    background: #ff4444;
+    filter: blur(2px);
+  }
+
+  .gym-title {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 2px 2px 0 #cc0000, 0 0 20px #cc0000;
+  }
+  .gym-title span { color: #cc0000; }
+  .gym-subtitle {
+    font-size: 0.7rem;
+    letter-spacing: 6px;
+    color: #888;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .section {
+    padding: 1rem 1.5rem 0;
+  }
+
+  .section-title {
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    color: #cc0000;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #cc0000;
+    opacity: 0.4;
+  }
+
+  .semana-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .gym-input, .gym-select {
+    background: #141414;
+    border: 1px solid #333;
+    color: #fff;
+    font-family: 'Arial', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .gym-input:focus, .gym-select:focus { border-color: #cc0000; }
+  .gym-select option { background: #141414; }
+  .gym-input { width: 100%; }
+
+  .semana-input { width: 60px; text-align: center; }
+  .semana-label { font-size: 12px; color: #888; }
+
+  .btn {
+    background: #cc0000;
+    color: #fff;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 4px;
+    font-family: 'Arial Black', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #ff2222; }
+  .btn:active { transform: scale(0.97); }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid #cc0000;
+    color: #cc0000;
+  }
+  .btn-secondary:hover { background: #1a0000; }
+  .btn-danger { background: #440000; color: #ff6666; border: 1px solid #880000; }
+  .btn-danger:hover { background: #660000; }
+
+  .empleados-list { display: flex; flex-direction: column; gap: 10px; margin-top: 0.5rem; }
+
+  .empleado-card {
+    background: #111;
+    border: 1px solid #222;
+    border-left: 3px solid #cc0000;
+    border-radius: 6px;
+    padding: 10px 12px;
+    position: relative;
+  }
+  .empleado-card.ausente { border-left-color: #555; opacity: 0.7; }
+
+  .emp-row1 {
+    display: grid;
+    grid-template-columns: 1fr 130px 130px 80px;
+    gap: 8px;
+    align-items: end;
+    margin-bottom: 8px;
+  }
+  .emp-row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 80px;
+    gap: 8px;
+    align-items: end;
+  }
+
+  .field-label {
+    font-size: 10px;
+    color: #666;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .emp-stat {
+    background: #1a0000;
+    border: 1px solid #330000;
+    border-radius: 4px;
+    padding: 7px 10px;
+    text-align: center;
+  }
+  .emp-stat .val {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ff4444;
+  }
+  .emp-stat .lbl {
+    font-size: 9px;
+    color: #666;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .ausente-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 11px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .ausente-toggle input { accent-color: #cc0000; width: 14px; height: 14px; cursor: pointer; }
+  .ausente-toggle.active { color: #cc6666; }
+
+  .emp-delete {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: transparent;
+    border: none;
+    color: #444;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    transition: color 0.15s;
+    padding: 2px 5px;
+  }
+  .emp-delete:hover { color: #cc0000; }
+
+  .resumen-section {
+    margin-top: 1.5rem;
+  }
+
+  .resumen-header {
+    background: #1a0000;
+    border: 1px solid #cc0000;
+    border-radius: 8px 8px 0 0;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .resumen-title { font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase; color: #ff4444; }
+  .resumen-semana { font-size: 11px; color: #666; }
+
+  .resumen-table-wrap { overflow-x: auto; border: 1px solid #222; border-top: none; border-radius: 0 0 8px 8px; }
+  .resumen-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 640px;
+  }
+  .resumen-table th {
+    background: #111;
+    color: #666;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid #222;
+  }
+  .resumen-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #1a1a1a;
+    color: #ccc;
+  }
+  .resumen-table tr:last-child td { border-bottom: none; }
+  .resumen-table tr.ausente-row td { color: #444; }
+  .resumen-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .resumen-table .prima-val { color: #ff4444; font-weight: 700; font-size: 14px; }
+  .resumen-table .total-row td { background: #1a0000; font-weight: 700; }
+  .resumen-table .total-row .prima-val { font-size: 16px; color: #ff2222; }
+  #extras-table th { background: #0d0a00; }
+  #extras-table .total-row td { background: #1a0e00; }
+
+  .nota-extra {
+    background: #0d0d0d;
+    border: 1px solid #2a1a00;
+    border-left: 3px solid #ff8800;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-top: 1rem;
+    font-size: 11px;
+    color: #887755;
+    line-height: 1.6;
+  }
+  .nota-extra strong { color: #ff8800; }
+
+  .badge-rango {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .badge-JEFE { background: #3a0000; color: #ff6666; }
+  .badge-SUBJEFE { background: #2a0020; color: #ff66cc; }
+  .badge-ESPECIALISTA { background: #001a2a; color: #66aaff; }
+  .badge-EMPLEADO { background: #001a00; color: #66ff88; }
+  .badge-PRÁCTICAS { background: #1a1a00; color: #ffff66; }
+  .badge-ENCARGADO { background: #1a0a00; color: #ffaa44; }
+
+  .empty-state { text-align: center; padding: 2rem; color: #333; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+
+  @media (max-width: 600px) {
+    .emp-row1 { grid-template-columns: 1fr 1fr; }
+    .emp-row2 { grid-template-columns: 1fr 1fr; }
+    .gym-title { font-size: 1.3rem; }
+  }
+</style>
+
+<div class="gym-app">
+  <div class="gym-header">
+    <div class="gym-title"><span>Primas</span> Gym Sandy</div>
+    <div class="gym-subtitle">Sistema de Gestión de Primas</div>
+  </div>
+
+  <div class="section" style="margin-top:1.2rem;">
+    <div class="section-title">Semana</div>
+    <div class="semana-row" style="flex-wrap:wrap;gap:10px 14px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="semana-label">Primer día</span>
+        <select class="gym-select semana-input" id="semana-dia-inicio" style="width:70px;" onchange="updateResumen()"></select>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="semana-label">Último día</span>
+        <select class="gym-select semana-input" id="semana-dia-fin" style="width:70px;" onchange="updateResumen()"></select>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="semana-label">Mes</span>
+        <select class="gym-select" id="semana-mes" style="width:130px;" onchange="updateResumen()">
+          <option value="Enero">Enero</option>
+          <option value="Febrero">Febrero</option>
+          <option value="Marzo">Marzo</option>
+          <option value="Abril">Abril</option>
+          <option value="Mayo" selected>Mayo</option>
+          <option value="Junio">Junio</option>
+          <option value="Julio">Julio</option>
+          <option value="Agosto">Agosto</option>
+          <option value="Septiembre">Septiembre</option>
+          <option value="Octubre">Octubre</option>
+          <option value="Noviembre">Noviembre</option>
+          <option value="Diciembre">Diciembre</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="semana-label">Año</span>
+        <input class="gym-input semana-input" id="anyo" type="number" min="2024" value="2026" oninput="updateResumen()" />
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top:1.2rem;">
+    <div class="section-title">Empleados</div>
+    <div class="empleados-list" id="empleados-list">
+      <div class="empty-state" id="empty-msg">— Sin empleados añadidos —</div>
+    </div>
+    <div style="margin-top:10px;">
+      <button class="btn" onclick="addEmpleado()">+ Añadir Empleado</button>
+    </div>
+  </div>
+
+  <div class="section resumen-section" id="resumen-wrap" style="display:none;">
+
+    <!-- BLOQUE 1: PRIMAS (paga la administración) -->
+    <div class="resumen-header">
+      <div class="resumen-title">💼 Primas — Paga la Administración</div>
+      <div class="resumen-semana" id="resumen-semana-label"></div>
+    </div>
+    <div class="resumen-table-wrap">
+      <table class="resumen-table" id="resumen-table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Rango</th>
+            <th class="num">Horas</th>
+            <th class="num">Tarifa/h</th>
+            <th class="num">Base total</th>
+            <th class="num">Bonus</th>
+            <th class="num">Total Prima</th>
+          </tr>
+        </thead>
+        <tbody id="resumen-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- BLOQUE 2: EXTRAS (pagas tú de tu bolsillo) -->
+    <div class="resumen-header" style="margin-top:1.5rem;border-color:#ff8800;">
+      <div class="resumen-title" style="color:#ff8800;">💰 Extras — Pagas Tú de Tu Bolsillo</div>
+    </div>
+    <div class="resumen-table-wrap" style="border-color:#2a1a00;">
+      <table class="resumen-table" id="extras-table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Rango / Nivel</th>
+            <th class="num">Sueldo Base N1</th>
+            <th class="num">Horas Extra</th>
+            <th class="num">Extra Nivel</th>
+            <th class="num" style="color:#ff8800;">Total a Tu Cargo</th>
+          </tr>
+        </thead>
+        <tbody id="extras-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="nota-extra">
+      <strong>⚡ TRAMOS DE PRIMA (Administración):</strong>
+      1–5 h → <strong>90$/h</strong> &nbsp;·&nbsp;
+      6–10 h → <strong>120$/h</strong> &nbsp;·&nbsp;
+      11–20 h → <strong>156$/h</strong> &nbsp;·&nbsp;
+      21–30 h → <strong>196$/h</strong> &nbsp;·&nbsp;
+      31–40 h → <strong>232$/h</strong> &nbsp;·&nbsp;
+      41–70 h → <strong>240$/h</strong>.
+      <strong>Gerente y Subgerente no perciben prima.</strong>
+      <br/><br/>
+      <strong style="color:#ff8800;">💰 EXTRAS (Tu bolsillo):</strong>
+      El sueldo base N1 de cada rango lo pones tú. Si el empleado es N2 o N3, también pagas tú el extra por horas adicionales (se calcula automáticamente en bloques de 30 min).
+      <strong>N1 no tiene extra de nivel.</strong>
+    </div>
+  </div>
+</div>
+
+<script>
+const RANGOS = {
+  "GERENTE": {
+    categoria: "DIRECCIÓN",
+    tipo: "JEFE",
+    niveles: { "—": 1350 },
+    extraBase: 1350,
+    sinNiveles: true,
+    sinPrima: true
+  },
+  "SUBGERENTE": {
+    categoria: "DIRECCIÓN",
+    tipo: "SUBJEFE",
+    niveles: { "—": 1200 },
+    extraBase: 1200,
+    sinNiveles: true,
+    sinPrima: true
+  },
+  "JEFE DE ENTRENADORES": {
+    categoria: "ÁREA DEPORTIVA",
+    tipo: "ENCARGADO",
+    niveles: { "N1": 1100, "N2": 1150, "N3": 1190 },
+    extraBase: 1100
+  },
+  "ENTRENADOR PERSONAL": {
+    categoria: "ÁREA DEPORTIVA",
+    tipo: "ESPECIALISTA",
+    niveles: { "N1": 1050, "N2": 1070, "N3": 1090 },
+    extraBase: 1050
+  },
+  "INSTRUCTOR DE SALA": {
+    categoria: "ÁREA DEPORTIVA",
+    tipo: "ESPECIALISTA",
+    niveles: { "N1": 1050, "N2": 1070, "N3": 1090 },
+    extraBase: 1050
+  },
+  "MONITOR DE SALA": {
+    categoria: "ÁREA DEPORTIVA",
+    tipo: "EMPLEADO",
+    niveles: { "N1": 1000, "N2": 1020 },
+    extraBase: 1000
+  },
+  "FISIOTERAPEUTA": {
+    categoria: "SALUD",
+    tipo: "ENCARGADO",
+    niveles: { "N1": 1100, "N2": 1150, "N3": 1190 },
+    extraBase: 1100
+  },
+  "NUTRICIONISTA": {
+    categoria: "SALUD",
+    tipo: "ESPECIALISTA",
+    niveles: { "N1": 1050, "N2": 1070, "N3": 1090 },
+    extraBase: 1050
+  },
+  "RESPONSABLE RECEPCIÓN": {
+    categoria: "ADMINISTRACIÓN",
+    tipo: "ESPECIALISTA",
+    niveles: { "N1": 1050, "N2": 1070, "N3": 1090 },
+    extraBase: 1050
+  },
+  "RECEPCIONISTA": {
+    categoria: "ADMINISTRACIÓN",
+    tipo: "EMPLEADO",
+    niveles: { "N1": 1000, "N2": 1020 },
+    extraBase: 1000
+  },
+  "PRÁCTICAS": {
+    categoria: "FORMACIÓN",
+    tipo: "PRÁCTICAS",
+    niveles: { "N1": 900, "N2": 950 },
+    extraBase: 900
+  }
+};
+
+let empleados = [];
+let nextId = 1;
+
+function addEmpleado() {
+  const id = nextId++;
+  empleados.push({ id, nombre: '', rango: 'ENTRENADOR PERSONAL', nivel: 'N1', horas: 0, bonus: 0, extras30: 0, ausente: false });
+  renderEmpleados();
+  updateResumen();
+}
+
+function removeEmpleado(id) {
+  empleados = empleados.filter(e => e.id !== id);
+  renderEmpleados();
+  updateResumen();
+}
+
+function getField(id, field) {
+  const el = document.getElementById(`emp_${id}_${field}`);
+  return el ? el.value : '';
+}
+
+function onRangoChange(id) {
+  const rango = getField(id, 'rango');
+  const info = RANGOS[rango];
+  const nivelSel = document.getElementById(`emp_${id}_nivel`);
+  nivelSel.innerHTML = '';
+  const niveles = Object.keys(info.niveles);
+  niveles.forEach(n => {
+    const opt = document.createElement('option');
+    opt.value = n;
+    opt.textContent = n + (info.sinNiveles ? '' : ' — ' + info.niveles[n] + '$');
+    nivelSel.appendChild(opt);
+  });
+  const emp = empleados.find(e => e.id === id);
+  if (emp) {
+    emp.rango = rango;
+    emp.nivel = niveles[0];
+  }
+  nivelSel.value = niveles[0];
+  updateExtraDisplay(id);
+  renderEmpleados();
+  updateResumen();
+}
+
+function onNivelChange(id) {
+  const emp = empleados.find(e => e.id === id);
+  if (emp) emp.nivel = getField(id, 'nivel');
+  renderEmpleados();
+  updateResumen();
+}
+
+function updateExtraDisplay(id) {
+  const rango = getField(id, 'rango');
+  const info = RANGOS[rango];
+  const el = document.getElementById(`emp_${id}_extra_display`);
+  if (!el) return;
+  if (info && info.sinPrima) { el.textContent = 'N/A'; return; }
+  const emp = empleados.find(e => e.id === id);
+  const horas = emp ? (emp.horas || 0) : 0;
+  el.textContent = horas > 0 ? tarifaPorHoras(horas) + '$/h' : '—';
+}
+
+function onFieldChange(id, field) {
+  const emp = empleados.find(e => e.id === id);
+  if (!emp) return;
+  const val = getField(id, field);
+  if (field === 'nombre') emp.nombre = val;
+  else if (field === 'horas') emp.horas = parseFloat(val) || 0;
+  else if (field === 'bonus') emp.bonus = parseFloat(val) || 0;
+  else if (field === 'extras30') emp.extras30 = parseFloat(val) || 0;
+  else if (field === 'rango') { emp.rango = val; onRangoChange(id); return; }
+  else if (field === 'nivel') { emp.nivel = val; onNivelChange(id); return; }
+  updateResumen();
+}
+
+function onAusenteChange(id) {
+  const chk = document.getElementById(`emp_${id}_ausente`);
+  const emp = empleados.find(e => e.id === id);
+  if (emp) emp.ausente = chk.checked;
+  const card = document.getElementById(`card_${id}`);
+  if (card) card.className = 'empleado-card' + (chk.checked ? ' ausente' : '');
+  updateResumen();
+}
+
+// Tarifas de prima por tramos de horas
+const TRAMOS_PRIMA = [
+  { hasta: 5,  tarifa: 90  },
+  { hasta: 10, tarifa: 120 },
+  { hasta: 20, tarifa: 156 },
+  { hasta: 30, tarifa: 196 },
+  { hasta: 40, tarifa: 232 },
+  { hasta: 70, tarifa: 240 },
+];
+
+function tarifaPorHoras(horas) {
+  for (const t of TRAMOS_PRIMA) {
+    if (horas <= t.hasta) return t.tarifa;
+  }
+  return TRAMOS_PRIMA[TRAMOS_PRIMA.length - 1].tarifa;
+}
+
+function calcPrima(emp) {
+  const info = RANGOS[emp.rango];
+  if (!info) return { tarifaHora: 0, baseTotal: 0, extras: 0, extraPorBloque: 0, total: 0, sinPrima: false };
+  if (info.sinPrima) return { tarifaHora: 0, baseTotal: 0, extras: 0, extraPorBloque: 0, total: emp.ausente ? 0 : (emp.bonus || 0), sinPrima: true };
+  const horas = emp.ausente ? 0 : (emp.horas || 0);
+  const tarifaHora = horas > 0 ? tarifaPorHoras(horas) : 0;
+  const baseTotal = emp.ausente ? 0 : Math.round(horas * tarifaHora);
+  // Extra por bloque = diferencia entre salario del nivel actual y salario N1
+  const salarioN1 = info.niveles['N1'] || 0;
+  const salarioNivel = info.niveles[emp.nivel] || salarioN1;
+  const extraPorBloque = salarioNivel - salarioN1; // 0 para N1, +20 para N2 Recepcionista, etc.
+  const tieneExtra = !emp.ausente && extraPorBloque > 0;
+  const extras = tieneExtra ? (extraPorBloque * (emp.extras30 || 0) * 2) : 0;
+  const total = emp.ausente ? 0 : (baseTotal + (emp.bonus || 0) + extras);
+  return { tarifaHora, baseTotal, extras, extraPorBloque, total, sinPrima: false };
+}
+
+function renderEmpleados() {
+  const list = document.getElementById('empleados-list');
+  const emptyMsg = document.getElementById('empty-msg');
+  list.innerHTML = '';
+  if (empleados.length === 0) {
+    list.appendChild(Object.assign(document.createElement('div'), { className: 'empty-state', textContent: '— Sin empleados añadidos —' }));
+    return;
+  }
+  empleados.forEach(emp => {
+    const info = RANGOS[emp.rango] || RANGOS['ENTRENADOR PERSONAL'];
+    const salarioN1 = info.niveles['N1'] || 0;
+    const salarioNivel = info.niveles[emp.nivel] || salarioN1;
+    const extraPorBloque = salarioNivel - salarioN1;
+    const tieneExtra = !info.sinPrima && extraPorBloque > 0;
+    const rangoOpts = Object.keys(RANGOS).map(r =>
+      `<option value="${r}" ${r === emp.rango ? 'selected' : ''}>${r}</option>`
+    ).join('');
+    const nivelOpts = Object.keys(info.niveles).map(n =>
+      `<option value="${n}" ${n === emp.nivel ? 'selected' : ''}>${n}${info.sinNiveles ? '' : ' — ' + info.niveles[n] + '$'}</option>`
+    ).join('');
+
+    const div = document.createElement('div');
+    div.className = 'empleado-card' + (emp.ausente ? ' ausente' : '');
+    div.id = `card_${emp.id}`;
+
+    const sinPrimaCard = info.sinPrima;
+    div.innerHTML = `
+      <button class="emp-delete" onclick="removeEmpleado(${emp.id})" title="Eliminar">✕</button>
+      <div class="emp-row1" style="grid-template-columns: 1fr ${sinPrimaCard ? '130px' : '130px 130px'} 80px;">
+        <div>
+          <div class="field-label">Nombre</div>
+          <input class="gym-input" id="emp_${emp.id}_nombre" type="text" placeholder="Nombre empleado…" value="${emp.nombre}" oninput="onFieldChange(${emp.id},'nombre')" />
+        </div>
+        <div>
+          <div class="field-label">Rango</div>
+          <select class="gym-select" id="emp_${emp.id}_rango" onchange="onFieldChange(${emp.id},'rango')" style="width:100%">${rangoOpts}</select>
+        </div>
+        ${sinPrimaCard ? '' : `
+        <div>
+          <div class="field-label">Nivel</div>
+          <select class="gym-select" id="emp_${emp.id}_nivel" onchange="onFieldChange(${emp.id},'nivel')" style="width:100%">${nivelOpts}</select>
+        </div>`}
+        <div>
+          <div class="field-label">Ausente</div>
+          <label class="ausente-toggle${emp.ausente ? ' active' : ''}">
+            <input type="checkbox" id="emp_${emp.id}_ausente" ${emp.ausente ? 'checked' : ''} onchange="onAusenteChange(${emp.id})" />
+            Ausente
+          </label>
+        </div>
+      </div>
+      <div class="emp-row2" style="${sinPrimaCard ? 'grid-template-columns: 1fr 1fr;' : ''}">
+        ${sinPrimaCard ? '' : `
+        <div>
+          <div class="field-label">Horas trabajadas</div>
+          <input class="gym-input" id="emp_${emp.id}_horas" type="number" min="0" step="0.5" value="${emp.horas}" oninput="onFieldChange(${emp.id},'horas')" />
+        </div>`}
+        <div>
+          <div class="field-label">Bonus ($)</div>
+          <input class="gym-input" id="emp_${emp.id}_bonus" type="number" min="0" step="1" value="${emp.bonus}" oninput="onFieldChange(${emp.id},'bonus')" />
+        </div>
+        ${sinPrimaCard || !tieneExtra ? '' : `
+        <div>
+          <div class="field-label">Horas extra <span style="color:#ffaa44;font-size:10px;">(+${extraPorBloque * 2}$ c/hora)</span></div>
+          <input class="gym-input" id="emp_${emp.id}_extras30" type="number" min="0" step="0.5" placeholder="0" value="${emp.extras30 || 0}" oninput="onFieldChange(${emp.id},'extras30')" />
+        </div>`}
+        <div class="emp-stat">
+          <div class="val" id="emp_${emp.id}_extra_display">${info.sinPrima ? 'N/A' : (emp.horas > 0 ? tarifaPorHoras(emp.horas) + '$/h' : '—')}</div>
+          <div class="lbl">Tarifa / hora</div>
+        </div>
+        <div></div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function updateResumen() {
+  const wrap = document.getElementById('resumen-wrap');
+  const tbody = document.getElementById('resumen-tbody');
+  const extrasTbody = document.getElementById('extras-tbody');
+  const semLabel = document.getElementById('resumen-semana-label');
+  const diaInicio = document.getElementById('semana-dia-inicio').value;
+  const diaFin = document.getElementById('semana-dia-fin').value;
+  const mes = document.getElementById('semana-mes').value;
+  const anyo = document.getElementById('anyo').value;
+
+  if (empleados.length === 0) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  semLabel.textContent = `${diaInicio}–${diaFin} de ${mes} · ${anyo}`;
+
+  let totalPrimas = 0;
+  let totalExtras = 0;
+  tbody.innerHTML = '';
+  extrasTbody.innerHTML = '';
+
+  empleados.forEach(emp => {
+    if (!emp.rango) return;
+    const info = RANGOS[emp.rango];
+    const tipoClass = `badge-${info ? info.tipo : 'EMPLEADO'}`;
+
+    // ── PRIMA (administración) ──
+    const horas = emp.ausente ? 0 : (emp.horas || 0);
+    const tarifaHora = (!info.sinPrima && horas > 0) ? tarifaPorHoras(horas) : 0;
+    const baseTotal = (!info.sinPrima && !emp.ausente) ? Math.round(horas * tarifaHora) : 0;
+    const bonusAdmin = emp.ausente ? 0 : (emp.bonus || 0);
+    const totalPrima = info.sinPrima ? 0 : (baseTotal + bonusAdmin);
+    totalPrimas += totalPrima;
+
+    const trPrima = document.createElement('tr');
+    if (emp.ausente) trPrima.className = 'ausente-row';
+    trPrima.innerHTML = `
+      <td>${emp.nombre || '<span style="color:#444">—</span>'}</td>
+      <td>
+        <div style="font-size:11px;color:#ccc;">${emp.rango}</div>
+        <span class="badge-rango ${tipoClass}">${info ? info.tipo : ''}</span>
+        ${emp.ausente ? '<span style="font-size:10px;color:#666;margin-left:4px;">[AUSENTE]</span>' : ''}
+      </td>
+      <td class="num">${info.sinPrima ? '—' : (emp.ausente ? '—' : horas + 'h')}</td>
+      <td class="num">${info.sinPrima ? '—' : (tarifaHora > 0 ? tarifaHora + '$/h' : '—')}</td>
+      <td class="num">${info.sinPrima ? '—' : (emp.ausente ? '—' : baseTotal + '$')}</td>
+      <td class="num">${bonusAdmin > 0 && !info.sinPrima ? bonusAdmin + '$' : '—'}</td>
+      <td class="num prima-val">${info.sinPrima ? '<span style="color:#444;font-size:11px;">Sin prima</span>' : (emp.ausente ? '0$' : totalPrima + '$')}</td>
+    `;
+    tbody.appendChild(trPrima);
+
+    // ── EXTRAS (tu bolsillo) ──
+    if (!emp.ausente) {
+      const salarioN1 = info.niveles['N1'] || (info.sinNiveles ? Object.values(info.niveles)[0] : 0);
+      const salarioNivel = info.sinNiveles ? 0 : (info.niveles[emp.nivel] || salarioN1);
+      const extraPorBloque = info.sinNiveles ? 0 : (salarioNivel - salarioN1);
+      const horas_extra = emp.extras30 || 0;
+      const extraNivel = extraPorBloque > 0 ? extraPorBloque * horas_extra * 2 : 0;
+      const totalExtra = salarioN1 + extraNivel;
+      totalExtras += totalExtra;
+
+      const trExtra = document.createElement('tr');
+      trExtra.innerHTML = `
+        <td>${emp.nombre || '<span style="color:#444">—</span>'}</td>
+        <td>
+          <div style="font-size:11px;color:#ccc;">${emp.rango}</div>
+          <span class="badge-rango ${tipoClass}">${info ? info.tipo : ''}</span>
+          ${!info.sinNiveles ? `<span style="font-size:10px;color:#666;margin-left:4px;">${emp.nivel}</span>` : ''}
+        </td>
+        <td class="num" style="color:#ffaa44;">${salarioN1}$</td>
+        <td class="num">${extraPorBloque > 0 ? `${horas_extra}h` : '<span style="color:#444;font-size:10px;">N1 — sin extra</span>'}</td>
+        <td class="num">${extraNivel > 0 ? `<span style="color:#ffaa44;">${extraNivel}$</span><span style="color:#555;font-size:10px;margin-left:4px;">(${horas_extra}h × ${extraPorBloque * 2}$/h)</span>` : '—'}</td>
+        <td class="num" style="color:#ff8800;font-weight:700;font-size:14px;">${totalExtra}$</td>
+      `;
+      extrasTbody.appendChild(trExtra);
+    } else {
+      // Ausente: fila con 0
+      const salarioN1 = info.niveles['N1'] || (info.sinNiveles ? Object.values(info.niveles)[0] : 0);
+      const trExtra = document.createElement('tr');
+      trExtra.className = 'ausente-row';
+      trExtra.innerHTML = `
+        <td>${emp.nombre || '<span style="color:#444">—</span>'} <span style="font-size:10px;color:#666;">[AUSENTE]</span></td>
+        <td><div style="font-size:11px;color:#ccc;">${emp.rango}</div></td>
+        <td class="num">—</td><td class="num">—</td><td class="num">—</td>
+        <td class="num" style="color:#444;">0$</td>
+      `;
+      extrasTbody.appendChild(trExtra);
+    }
+  });
+
+  // Fila total PRIMAS
+  const trTotalP = document.createElement('tr');
+  trTotalP.className = 'total-row';
+  trTotalP.innerHTML = `
+    <td colspan="6" style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#888;">Total Primas · ${diaInicio}–${diaFin} de ${mes}</td>
+    <td class="num prima-val">${totalPrimas}$</td>
+  `;
+  tbody.appendChild(trTotalP);
+
+  // Fila total EXTRAS
+  const trTotalE = document.createElement('tr');
+  trTotalE.className = 'total-row';
+  trTotalE.innerHTML = `
+    <td colspan="5" style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#887755;">Total a Tu Cargo · ${diaInicio}–${diaFin} de ${mes}</td>
+    <td class="num" style="color:#ff8800;font-weight:700;font-size:16px;">${totalExtras}$</td>
+  `;
+  extrasTbody.appendChild(trTotalE);
+}
+
+// Populate day dropdowns
+(function() {
+  const selInicio = document.getElementById('semana-dia-inicio');
+  const selFin = document.getElementById('semana-dia-fin');
+  for (let d = 1; d <= 31; d++) {
+    const o1 = document.createElement('option');
+    o1.value = d; o1.textContent = d;
+    if (d === 19) o1.selected = true;
+    selInicio.appendChild(o1);
+
+    const o2 = document.createElement('option');
+    o2.value = d; o2.textContent = d;
+    if (d === 25) o2.selected = true;
+    selFin.appendChild(o2);
+  }
+})();
+
+document.getElementById('anyo').addEventListener('input', updateResumen);
+</script>
